@@ -1,136 +1,69 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbzYORVsjwSYkABKFvKkoz7FC2wczyWv093tK1v6ZIr_HzmYXs9G0nNaXeNVpE0auF8IBw/exec';
-const GOOGLE_SHEET_ID = '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'; // ط¶ط¹ ظ‡ظ†ط§ Sheet ID ط§ظ„ط°ظٹ ظٹظ†ط´ط¦ظ‡ طھط·ط¨ظٹظ‚ ط§ظ„ظ…ظˆط¨ط§ظٹظ„ ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط¹ط·ظˆط± ظˆط§ظ„ظ†طµظˆطµ ظˆط§ظ„ط£ظ„ظˆط§ظ† ظ…ط¨ط§ط´ط±ط© ط¨ط¯ظˆظ† Apps Script
+const GOOGLE_SHEET_ID = '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'; // ضع هنا Sheet ID أو سيتم حقنه تلقائياً عند النشر من تطبيق الأدمن
 const CONTENT_API_URL = `${API_URL}?type=content`;
-const FALLBACK_IMAGE = 'images/armazi.jpg';
+const FALLBACK_IMAGE = 'images/logo.png';
 
-const defaultContent = {
-    pageTitle: 'Rebele Gauche | ط¯ط§ط± ط§ظ„ط¹ط·ظˆط± ط§ظ„ظپط§ط®ط±ط©',
+const defaultConfig = {
     whatsappNumber: '+963993577995',
-    whatsappDisplay: '+963 993 577 995',
-    announcement1: 'ط¹ط±ظˆط¶ ظ…ظˆط³ظ…ظٹط© ط­طµط±ظٹط© طھطµظ„ ط¥ظ„ظ‰ 30% ط¹ظ„ظ‰ ط¨ط§ظ‚ط§طھ ط§ظ„ط¹ط·ظˆط± ط§ظ„ظپط§ط®ط±ط©',
-    announcement2: 'طھظˆطµظٹظ„ ط³ط±ظٹط¹ ط®ظ„ط§ظ„ 48 ط³ط§ط¹ط© ظ…ط¹ طھط؛ظ„ظٹظپ ظ‡ط¯ط§ظٹط§ ظ…ط¬ط§ظ†ظٹ',
-    announcement3: 'ط§ط³طھط´ط§ط±ط© ط¹ط·ط±ظٹط© ظ…ط¬ط§ظ†ظٹط© ط¹ط¨ط± ظˆط§طھط³ط§ط¨',
-    brandName: 'REBELE GAUCHE',
-    brandSubtitle: 'HAUTE PARFUMERIE',
-    navHome: 'ط§ظ„ط±ط¦ظٹط³ظٹط©',
-    navOffers: 'ط§ظ„ط¹ط±ظˆط¶',
-    navProducts: 'ط§ظ„ظ…ط¬ظ…ظˆط¹ط©',
-    navAbout: 'ظپظ„ط³ظپطھظ†ط§',
-    navContact: 'طھظˆط§طµظ„',
-    navCta: 'ط§ظƒطھط´ظپ ط§ظ„ط¹ط±ظˆط¶',
-    heroBadge: 'ط¥طµط¯ط§ط±ط§طھ 2026 ط§ظ„ظپط§ط®ط±ط©',
-    heroTitle: 'ط¹ط·ظˆط± طھظڈط­ظƒظ‰',
-    heroTitleAccent: 'ظƒظ‚طµظٹط¯ط©ظچ ظ„ط§ طھظڈظ†ط³ظ‰',
-    heroDesc: 'ظپظٹ Rebele Gauche ظ†ظ…ط²ط¬ ط£ظ†ط¯ط± ط®ظ„ط§طµط§طھ ط§ظ„ط¹ظˆط¯ ظˆط§ظ„ط²ظ‡ظˆط± ط§ظ„ظپط±ظ†ط³ظٹط© ظˆط§ظ„ط¹ظ†ط¨ط± ط§ظ„ط¯ط§ظپط¦طŒ ظ„ظ†ظ…ظ†ط­ظƒ طھظˆظ‚ظٹط¹ط§ظ‹ ط¹ط·ط±ظٹط§ظ‹ ظٹط±ط§ظپظ‚ ط­ط¶ظˆط±ظƒ ظˆظٹط¨ظ‚ظ‰ ظپظٹ ط§ظ„ط°ط§ظƒط±ط© ط·ظˆظٹظ„ط§ظ‹.',
-    heroPrimaryBtn: 'ط§ط³طھظƒط´ظپ ط§ظ„ظ…ط¬ظ…ظˆط¹ط©',
-    heroSecondaryBtn: 'ط¹ط±ظˆط¶ ط§ظ„ظٹظˆظ…',
-    stat1Value: '+1,200',
-    stat1Label: 'ط¹ظ…ظٹظ„ ظٹط«ظ‚ ط¨ط°ظˆظ‚ظ†ط§',
-    stat2Value: '48 ط³ط§ط¹ط©',
-    stat2Label: 'ط´ط­ظ† ظˆطھظˆطµظٹظ„ ط³ط±ظٹط¹',
-    stat3Value: '4.9 âک…',
-    stat3Label: 'طھظ‚ظٹظٹظ… ط§ظ„ط¹ظ…ظ„ط§ط،',
-    heroShowcaseImg: 'armazi.jpg',
-    heroBadgeTopLabel: 'ط§ظ„ط£ظƒط«ط± ط·ظ„ط¨ط§ظ‹',
-    heroBadgeTopTitle: 'Velvet Oud',
-    heroBadgeBottomLabel: 'ط¹ط±ط¶ ط®ط§طµ ظ„ظپطھط±ط© ظ…ط­ط¯ظˆط¯ط©',
-    heroBadgeBottomTitle: 'ط®طµظ… ظٹطµظ„ ط¥ظ„ظ‰ 25%',
-    offersKicker: 'ط¹ط±ظˆط¶ ط­طµط±ظٹط©',
-    offersTitle: 'ط¹ط±ظˆط¶ ظˆط¨ط§ظ‚ط§طھ Rebele Gauche',
-    offersSubtitle: 'طھط´ظƒظٹظ„ط© ظ…ظ†طھظ‚ط§ط© ط¨ط£ط³ط¹ط§ط± ط§ط³طھط«ظ†ط§ط¦ظٹط© ظ„ظپطھط±ط© ظ…ط­ط¯ظˆط¯ط© â€” ط§ط·ظ„ط¨ظ‡ط§ ظ…ط¨ط§ط´ط±ط© ط¹ط¨ط± ظˆط§طھط³ط§ط¨ ظ‚ط¨ظ„ ظ†ظپط§ط¯ ط§ظ„ظƒظ…ظٹط©.',
-    featuredOfferTag: 'ط¹ط±ط¶ ط§ظ„ط«ظ†ط§ط¦ظٹ ط§ظ„ظپط§ط®ط± â€¢ ظˆظپط± 30$',
-    featuredOfferTitle: 'ط¨ط§ظ‚ط© ط§ظ„ط³ط­ط± ط§ظ„ط´ط±ظ‚ظٹ ظˆط§ظ„ظپط±ظ†ط³ظٹ',
-    featuredOfferDesc: 'ط§ط­طµظ„ ط¹ظ„ظ‰ ط¹ط·ط±ظٹظ† ط¨ط­ط¬ظ… 100 ظ…ظ„ ظ…ظ† ط§ط®طھظٹط§ط±ظƒ (ط§ظ„ط¹ظˆط¯ ط§ظ„ظ…ط®ظ…ظ„ظٹ + ظ†ط³ظٹظ… ط§ظ„ظ…ط­ظٹط·) ظ…ط¹ طھط؛ظ„ظٹظپ ظ‡ط¯ط§ظٹط§ ظپط§ط®ط± ظˆطھظˆطµظٹظ„ ظ…ط¬ط§ظ†ظٹ ط¥ظ„ظ‰ ط¨ط§ط¨ ظ…ظ†ط²ظ„ظƒ.',
-    featuredOfferPrice: '139.00 $',
-    featuredOfferOldPrice: '169.00 $',
-    featuredOfferDiscount: 'ظˆظپط± 18%',
-    featuredOfferBtn: 'ط§ط­ط¬ط² ط§ظ„ط¨ط§ظ‚ط© ط§ظ„ط¢ظ†',
-    featuredOfferImg: '40Notes.jpg',
-    featuredOfferRibbon: 'LIMITED EDITION',
-    productsKicker: 'ط§ظ„ظƒظˆظ„ظƒط´ظ† ط§ظ„ظƒط§ظ…ظ„',
-    productsTitle: 'ظ…ط¬ظ…ظˆط¹ط© ط§ظ„ط¹ط·ظˆط± ط§ظ„ظ…ط®طھط§ط±ط©',
-    productsSubtitle: 'طھطµظپط­ ط¬ظ…ظٹط¹ ط§ظ„ط¹ط·ظˆط± ط§ظ„ظ…طھظˆظپط±ط© ظ„ط¯ظٹظ†ط§طŒ ظˆط§ط­ظپط¸ ظ…ظپط¶ظ„طھظƒ ط£ظˆ ط§ط·ظ„ط¨ ظ…ط¨ط§ط´ط±ط© ط¨ط¶ط؛ط·ط© ط²ط±.',
-    searchPlaceholder: 'ط§ط¨ط­ط« ط¨ط§ط³ظ… ط§ظ„ط¹ط·ط± ط£ظˆ ط§ظ„ظ†ظˆطھط§طھ ط§ظ„ط¹ط·ط±ظٹط©...',
-    filterAll: 'ط§ظ„ظƒظ„',
-    filterOffers: 'ط¹ط±ظˆط¶ ظپظ‚ط·',
-    filterFavorites: 'ط§ظ„ظ…ظپط¶ظ„ط©',
-    aboutKicker: 'ظ„ظ…ط§ط°ط§ Rebele Gaucheطں',
-    aboutTitle: 'طھظپط§طµظٹظ„ طھطµظ†ط¹ ط§ظ„ظپط§ط±ظ‚',
-    aboutSubtitle: 'ظ†ط¹طھظ†ظٹ ط¨ظƒظ„ طھظپطµظٹظ„ط© ظ…ظ† ظ„ط­ط¸ط© ط§ط®طھظٹط§ط± ط§ظ„ط¹ط·ط± ظˆط­طھظ‰ ظˆطµظˆظ„ظ‡ ظ…ط؛ظ„ظپط§ظ‹ ط¨ط£ظ†ط§ظ‚ط© ط¨ظٹظ† ظٹط¯ظٹظƒ.',
-    benefit1Title: 'طھط±ظƒظٹط¨ط§طھ ط¹ط§ظ„ظٹط© ط§ظ„ط«ط¨ط§طھ',
-    benefit1Desc: 'ط²ظٹظˆطھ ط¹ط·ط±ظٹط© ظ†ظ‚ظٹط© ط¨طھط±ظƒظٹط² Eau de Parfum طھط¯ظˆظ… ط·ظˆظٹظ„ط§ظ‹ ظˆطھظ…ظ†ط­ظƒ ظپظˆط­ط§ظ†ط§ظ‹ ظ…طھظˆط§ط²ظ†ط§ظ‹ ط·ظˆط§ظ„ ط§ظ„ظٹظˆظ….',
-    benefit2Title: 'طھط؛ظ„ظٹظپ ظ‡ط¯ط§ظٹط§ ظپط§ط®ط±',
-    benefit2Desc: 'ظƒظ„ ط²ط¬ط§ط¬ط© طھطµظ„ ظپظٹ ط¹ظ„ط¨ط© ط£ظ†ظٹظ‚ط© ط¬ط§ظ‡ط²ط© ظ„ظ„ط¥ظ‡ط¯ط§ط، ظ…ط¹ ط¥ظ…ظƒط§ظ†ظٹط© ط¥ط¶ط§ظپط© ط¨ط·ط§ظ‚ط© ط¥ظ‡ط¯ط§ط، ظ…ط®طµطµط©.',
-    benefit3Title: 'ط§ط³طھط´ط§ط±ط© ط¹ط·ط±ظٹط© ظ…ط¬ط§ظ†ظٹط©',
-    benefit3Desc: 'ظ…ط­طھط§ط± ظپظٹ ط§ظ„ط§ط®طھظٹط§ط±طں ظپط±ظٹظ‚ظ†ط§ ظٹط³ط§ط¹ط¯ظƒ ط¹ط¨ط± ظˆط§طھط³ط§ط¨ ظ„ط§ط®طھظٹط§ط± ط§ظ„ط¹ط·ط± ط§ظ„ط£ظ†ط³ط¨ ظ„ط´ط®طµظٹطھظƒ ظˆظ…ظ†ط§ط³ط¨طھظƒ.',
-    ctaKicker: 'ط·ظ„ط¨ ط®ط§طµ',
-    ctaTitle: 'طھط¨ط­ط« ط¹ظ† ط¹ط·ط± ظ…ط¹ظٹظ† ط£ظˆ ظ‡ط¯ظٹط© ظ…ظ…ظٹط²ط©طں',
-    ctaDesc: 'ط£ط±ط³ظ„ ظ„ظ†ط§ ط§ط³ظ… ط§ظ„ط¹ط·ط± ط£ظˆ ط§ظ„ظ…ظٹط²ط§ظ†ظٹط© ظˆط³ظ†ط±ط´ط­ ظ„ظƒ ط£ظپط¶ظ„ ط§ظ„ط®ظٹط§ط±ط§طھ ظˆط§ظ„ط¹ط±ظˆط¶ ط§ظ„ظ…طھط§ط­ط© ظپظˆط±ط§ظ‹.',
-    ctaBtn: 'طھط­ط¯ط« ظ…ط¹ظ†ط§ ط§ظ„ط¢ظ†',
-    ctaWhatsappMsg: 'ظ…ط±ط­ط¨ط§ظ‹طŒ ط£ط±ظٹط¯ ط§ط³طھط´ط§ط±ط© ط¹ط·ط±ظٹط© ظ„ط§ط®طھظٹط§ط± ط¹ط·ط± ظ…ظ†ط§ط³ط¨',
-    featuredOfferWhatsappMsg: 'ظ…ط±ط­ط¨ط§ظ‹طŒ ط£ط±ظٹط¯ ط·ظ„ط¨ ط¨ط§ظ‚ط© ط§ظ„ط³ط­ط± ط§ظ„ط´ط±ظ‚ظٹ ظˆط§ظ„ظپط±ظ†ط³ظٹ ط¨ط³ط¹ط± 139 ط¯ظˆظ„ط§ط±',
-    footerDesc: 'ظ…طھط¬ط± ظ…طھط®طµطµ ظپظٹ ط£ط±ظ‚ظ‰ ط§ظ„ط¹ط·ظˆط± ط§ظ„ط¹ط§ظ„ظ…ظٹط© ظˆط§ظ„ط´ط±ظ‚ظٹط© ط¨ظ„ظ…ط³ط© ظپط§ط®ط±ط© ظˆطھط¬ط±ط¨ط© طھط³ظˆظ‚ ط³ظ„ط³ط© ط¹ط¨ط± ظˆط§طھط³ط§ط¨.',
-    footerLinksTitle: 'ط±ظˆط§ط¨ط· ط³ط±ظٹط¹ط©',
-    footerContactTitle: 'طھظˆط§طµظ„ ظ…ط¨ط§ط´ط±',
-    footerNote: 'ظ…طھط§ط­ظˆظ† ظٹظˆظ…ظٹط§ظ‹ ظ„ظ„ط±ط¯ ط¹ظ„ظ‰ ط§ط³طھظپط³ط§ط±ط§طھظƒظ…',
-    copyrightText: 'آ© 2026 Rebele Gauche. ط¬ظ…ظٹط¹ ط§ظ„ط­ظ‚ظˆظ‚ ظ…ط­ظپظˆط¸ط©.'
+    ctaWhatsappMsg: 'مرحباً، أريد استشارة عطرية لاختيار عطر مناسب',
+    featuredOfferWhatsappMsg: 'مرحباً، أريد طلب باقة السحر الشرقي والفرنسي بسعر 139 دولار'
 };
 
 const fallbackProducts = [
     {
         id: 1,
         name: 'Midnight Rose',
-        description: 'ط®ظ„ط·ط© ط³ط§ط­ط±ط© طھط¬ظ…ط¹ ط¨ظٹظ† ط§ظ„ظˆط±ط¯ط© ط§ظ„ط¯ط§ظپط¦ط© ظˆط§ظ„ط¹ظˆط¯ ظˆط§ظ„ظپط§ظ†ظٹظ„ط§ ط§ظ„ظپط§ط®ط±ط©.',
+        description: 'خلطة ساحرة تجمع بين الوردة الدافئة والعود والفانيلا الفاخرة.',
         price: 89.99,
         oldPrice: 115.00,
-        discountLabel: 'ط®طµظ… 22%',
+        discountLabel: 'خصم 22%',
         isOffer: true,
         image: 'armazi.jpg'
     },
     {
         id: 2,
         name: 'Ocean Breeze',
-        description: 'ط±ط§ط¦ط­ط© ط¨ط­ط±ظٹط© ظ…ظ†ط¹ط´ط© ظ…ط¹ ظ„ظ…ط³ط§طھ ظ…ظ† ط§ظ„ط¨ط±ط؛ظ…ظˆطھ ظˆط§ظ„ظ„ظٹظ…ظˆظ† ظˆظ…ظ„ط­ ط§ظ„ط¨ط­ط±.',
+        description: 'رائحة بحرية منعشة مع لمسات من البرغموت والليمون وملح البحر.',
         price: 79.99,
         image: 'chanel_eau-de-perfum.jpg'
     },
     {
         id: 3,
         name: 'Golden Amber',
-        description: 'ط¯ط±ط¬ط§طھ ط¯ط§ظپط¦ط© ظ…ظ† ط§ظ„ط¹ظ†ط¨ط± ط§ظ„ط°ظ‡ط¨ظٹ ظˆط®ط´ط¨ ط§ظ„طµظ†ط¯ظ„ ظˆط§ظ„ظپط§ظ†ظٹظ„ط§ ط§ظ„ط­ظ„ظˆط©.',
+        description: 'درجات دافئة من العنبر الذهبي وخشب الصندل والفانيلا الحلوة.',
         price: 99.99,
         oldPrice: 125.00,
-        discountLabel: 'ط¹ط±ط¶ ط®ط§طµ',
+        discountLabel: 'عرض خاص',
         isOffer: true,
         image: '40Notes.jpg'
     },
     {
         id: 4,
         name: 'Velvet Oud',
-        description: 'ط¹ظˆط¯ ط؛ظ†ظٹ ظ…ط¹ ط§ظ„ط²ط¹ظپط±ط§ظ† ط§ظ„ظپط§ط®ط± ظˆط§ظ„ط¬ظ„ط¯ ظپظٹ طھط±ظƒظٹط¨ط© ظ…ظ„ظƒظٹط© ط«ط§ط¨طھط©.',
+        description: 'عود غني مع الزعفران الفاخر والجلد في تركيبة ملكية ثابتة.',
         price: 129.99,
         image: 'CitrusBloom.jpg'
     },
     {
         id: 5,
         name: 'Citrus Bloom',
-        description: 'ط¨ط±طھظ‚ط§ظ„ ظ…ظ†ط¹ط´ ظ…ط¹ ط§ظ„ظٹط§ط³ظ…ظٹظ† ط§ظ„ط£ط¨ظٹط¶ ظˆط§ظ„ظ…ط³ظƒ ظ„ط¥ط´ط¹ط§ط¹ ظ†ظ‡ط§ط±ظٹ ظ„ط·ظٹظپ.',
+        description: 'برتقال منعش مع الياسمين الأبيض والمسك لإشعاع نهاري لطيف.',
         price: 69.99,
         oldPrice: 85.00,
-        discountLabel: 'ظˆظپط± 18%',
+        discountLabel: 'وفر 18%',
         isOffer: true,
         image: 'dolce&gabbna.jpg'
     },
     {
         id: 6,
         name: 'Midnight Jasmine',
-        description: 'ظٹط§ط³ظ…ظٹظ† ط§ط³طھظˆط§ط¦ظٹ ظ…ط¹ ط§ظ„ط¬ط§ط±ط¯ظٹظ†ظٹط§ ظˆط§ظ„ظ…ط³ظƒ ط§ظ„ط£ط¨ظٹط¶ ظ„ظ†ط¹ظˆظ…ط© طھط¯ظˆظ… ط·ظˆظٹظ„ط§ظ‹.',
+        description: 'ياسمين استوائي مع الجاردينيا والمسك الأبيض لنعومة تدوم طويلاً.',
         price: 160.99,
         image: 'pink-space.jpg'
     }
 ];
 
-let siteContent = { ...defaultContent };
+let siteContent = { ...defaultConfig };
 let allProducts = [];
 let activeFilter = 'all';
 let searchQuery = '';
@@ -149,7 +82,7 @@ const modalBody = document.getElementById('modalBody');
 const modalClose = document.getElementById('modalClose');
 const toastEl = document.getElementById('toast');
 
-/* ط§ظ„ط«ظٹظ… */
+/* الثيم */
 function applyTheme(theme) {
     const isDark = theme === 'dark';
     document.body.classList.toggle('dark-theme', isDark);
@@ -165,7 +98,7 @@ themeToggle.addEventListener('click', () => {
     applyTheme(isDark ? 'light' : 'dark');
 });
 
-/* ظ‚ط§ط¦ظ…ط© ط§ظ„ظ…ظˆط¨ط§ظٹظ„ ظˆط¸ظ„ ط§ظ„ظ‡ظٹط¯ط± */
+/* قائمة الموبايل وظل الهيدر */
 mobileMenuBtn.addEventListener('click', () => {
     mobileDrawer.classList.toggle('open');
 });
@@ -178,7 +111,7 @@ window.addEventListener('scroll', () => {
     topbar.classList.toggle('scrolled', window.scrollY > 24);
 });
 
-/* ط¥ط´ط¹ط§ط± Toast */
+/* إشعار Toast */
 let toastTimer;
 function showToast(message) {
     toastEl.textContent = message;
@@ -187,7 +120,80 @@ function showToast(message) {
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
 }
 
-/* طھط­ظˆظٹظ„ ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط­طھظˆظ‰ ظ…ظ† Google Sheets ط¥ظ„ظ‰ ظƒط§ط¦ظ† ظ…ظˆط­ط¯ */
+/* تحويل لون HEX إلى RGBA */
+function hexToRgba(hex, alpha) {
+    const clean = hex.replace('#', '');
+    const full = clean.length === 3
+        ? clean.split('').map((c) => c + c).join('')
+        : clean;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    if ([r, g, b].some(Number.isNaN)) return '';
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/* تطبيق ألوان الثيم الديناميكية بدون كسر الوضع الفاتح */
+function applyDynamicThemeColors(content) {
+    const validHex = (val) => typeof val === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val.trim());
+
+    const darkSurfaceRules = [];
+    const accentRules = [];
+
+    const darkSurfaceMap = {
+        themeBg: '--bg',
+        themeBgElevated: '--bg-elevated',
+        themeBgSoft: '--bg-soft',
+        themeText: '--text',
+        themeMuted: '--muted'
+    };
+
+    const accentMap = {
+        themeGold: '--gold',
+        themeGoldLight: '--gold-light',
+        themeGoldDark: '--gold-dark'
+    };
+
+    Object.entries(darkSurfaceMap).forEach(([key, cssVar]) => {
+        if (validHex(content[key])) {
+            const hex = content[key].trim();
+            darkSurfaceRules.push(`${cssVar}: ${hex};`);
+            if (key === 'themeBg') {
+                const glass = hexToRgba(hex, 0.84);
+                if (glass) darkSurfaceRules.push(`--glass: ${glass};`);
+            }
+        }
+    });
+
+    Object.entries(accentMap).forEach(([key, cssVar]) => {
+        if (validHex(content[key])) {
+            const hex = content[key].trim();
+            accentRules.push(`${cssVar}: ${hex};`);
+            if (key === 'themeGold') {
+                const borderGold = hexToRgba(hex, 0.34);
+                if (borderGold) accentRules.push(`--border-gold: ${borderGold};`);
+            }
+        }
+    });
+
+    let styleTag = document.getElementById('dynamic-theme-vars');
+    if (!styleTag) {
+        styleTag = document.createElement('style');
+        styleTag.id = 'dynamic-theme-vars';
+        document.head.appendChild(styleTag);
+    }
+
+    const cssParts = [];
+    if (accentRules.length) {
+        cssParts.push(`:root { ${accentRules.join(' ')} }`);
+    }
+    if (darkSurfaceRules.length || accentRules.length) {
+        cssParts.push(`body.dark-theme { ${[...darkSurfaceRules, ...accentRules].join(' ')} }`);
+    }
+    styleTag.textContent = cssParts.join('\n');
+}
+
+/* تحويل بيانات المحتوى من Google Sheets إلى كائن موحد */
 function normalizeContentData(raw) {
     if (!raw) return {};
     if (Array.isArray(raw)) {
@@ -214,63 +220,17 @@ function resolveImageUrl(imageValue) {
     if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) {
         return raw;
     }
+    if (raw.startsWith('images/')) {
+        return encodeURI(raw);
+    }
     return `images/${encodeURI(raw)}`;
 }
 
-/* طھط·ط¨ظٹظ‚ ط§ظ„ظ†طµظˆطµ ط§ظ„ط¯ظٹظ†ط§ظ…ظٹظƒظٹط© ط¹ظ„ظ‰ ط§ظ„طµظپط­ط© */
-function applySiteContent(incoming) {
-    siteContent = { ...defaultContent, ...normalizeContentData(incoming) };
-
-    if (siteContent.pageTitle) {
-        document.title = siteContent.pageTitle;
-    }
-
-    const colorVarMap = {
-        themeBg: '--bg',
-        themeBgElevated: '--bg-elevated',
-        themeBgSoft: '--bg-soft',
-        themeText: '--text',
-        themeMuted: '--muted',
-        themeGold: '--gold',
-        themeGoldLight: '--gold-light',
-        themeGoldDark: '--gold-dark'
-    };
-
-    Object.entries(colorVarMap).forEach(([key, cssVar]) => {
-        if (siteContent[key] && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(siteContent[key].trim())) {
-            const hex = siteContent[key].trim();
-            document.documentElement.style.setProperty(cssVar, hex);
-            document.body.style.setProperty(cssVar, hex);
-        }
-    });
-
-    if (siteContent.defaultTheme === 'light' || siteContent.defaultTheme === 'dark') {
-        if (!localStorage.getItem('theme')) {
-            applyTheme(siteContent.defaultTheme);
-        }
-    }
-
-    document.querySelectorAll('[data-cms]').forEach((el) => {
-        const key = el.getAttribute('data-cms');
-        if (siteContent[key] !== undefined && siteContent[key] !== '') {
-            el.textContent = siteContent[key];
-        }
-    });
-
-    document.querySelectorAll('[data-cms-img]').forEach((img) => {
-        const key = img.getAttribute('data-cms-img');
-        if (siteContent[key]) {
-            img.src = resolveImageUrl(siteContent[key]);
-        }
-    });
-
-    if (searchInput && siteContent.searchPlaceholder) {
-        searchInput.placeholder = siteContent.searchPlaceholder;
-    }
-
-    const rawWa = (siteContent.whatsappNumber || defaultContent.whatsappNumber).trim();
+/* تحديث روابط واتساب فقط */
+function updateWhatsappLinks() {
+    const rawWa = (siteContent.whatsappNumber || defaultConfig.whatsappNumber).trim();
     const waNumber = rawWa.replace(/[^\d+]/g, '');
-    if (!siteContent.whatsappDisplay && rawWa) {
+    if (!siteContent.whatsappDisplay && siteContent.whatsappNumber) {
         document.querySelectorAll('[data-cms="whatsappDisplay"]').forEach((el) => {
             el.textContent = rawWa;
         });
@@ -280,17 +240,56 @@ function applySiteContent(incoming) {
     const footerWa = document.getElementById('footerWhatsappLink');
 
     if (featuredBtn) {
-        featuredBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.featuredOfferWhatsappMsg)}`;
+        featuredBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.featuredOfferWhatsappMsg || defaultConfig.featuredOfferWhatsappMsg)}`;
     }
     if (ctaBtn) {
-        ctaBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.ctaWhatsappMsg)}`;
+        ctaBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.ctaWhatsappMsg || defaultConfig.ctaWhatsappMsg)}`;
     }
     if (footerWa) {
         footerWa.href = `https://wa.me/${waNumber}`;
     }
 }
 
-/* ط£ط¯ظˆط§طھ ظ…ط³ط§ط¹ط¯ط© ظ„ظ„ظ…ظ†طھط¬ط§طھ */
+/* تطبيق النصوص والألوان القادمة من Google Sheets فقط (مع الحفاظ على النصوص الافتراضية في HTML) */
+function applySiteContent(incoming) {
+    const parsed = normalizeContentData(incoming);
+    siteContent = { ...defaultConfig, ...parsed };
+
+    if (parsed.pageTitle) {
+        document.title = parsed.pageTitle;
+    }
+
+    applyDynamicThemeColors(parsed);
+
+    if (parsed.defaultTheme === 'light' || parsed.defaultTheme === 'dark') {
+        if (!localStorage.getItem('theme')) {
+            applyTheme(parsed.defaultTheme);
+        }
+    }
+
+    document.querySelectorAll('[data-cms]').forEach((el) => {
+        const key = el.getAttribute('data-cms');
+        if (parsed[key] !== undefined && String(parsed[key]).trim() !== '') {
+            el.textContent = parsed[key];
+        }
+    });
+
+    document.querySelectorAll('[data-cms-img]').forEach((img) => {
+        const key = img.getAttribute('data-cms-img');
+        if (parsed[key] && String(parsed[key]).trim() !== '') {
+            img.classList.remove('is-fallback');
+            img.src = resolveImageUrl(parsed[key]);
+        }
+    });
+
+    if (searchInput && parsed.searchPlaceholder) {
+        searchInput.placeholder = parsed.searchPlaceholder;
+    }
+
+    updateWhatsappLinks();
+}
+
+/* أدوات مساعدة للمنتجات */
 function getProductImage(product) {
     return resolveImageUrl(product.image);
 }
@@ -304,7 +303,7 @@ function parseBoolFlag(val) {
     if (typeof val === 'number') return val === 1;
     if (typeof val === 'string') {
         const s = val.trim().toLowerCase();
-        return s === 'true' || s === '1' || s === 'yes' || s === 'ظ†ط¹ظ…';
+        return s === 'true' || s === '1' || s === 'yes' || s === 'نعم';
     }
     return false;
 }
@@ -318,16 +317,16 @@ function isProductOffer(product) {
 }
 
 function buildWhatsAppLink(product, isOfferOrder = false) {
-    const rawWa = (siteContent.whatsappNumber || defaultContent.whatsappNumber).trim();
+    const rawWa = (siteContent.whatsappNumber || defaultConfig.whatsappNumber).trim();
     const waNumber = rawWa.replace(/[^\d+]/g, '');
-    const cleanName = product.name || 'ط§ظ„ط¹ط·ط±';
+    const cleanName = product.name || 'العطر';
     const cleanPrice = Number(product.price || 0).toFixed(2);
-    const prefix = isOfferOrder ? 'ظ…ط±ط­ط¨ط§ظ‹طŒ ط£ظˆط¯ ط§ظ„ط§ط³طھظپط§ط¯ط© ظ…ظ† ط¹ط±ط¶ ط¹ط·ط±' : 'ظ…ط±ط­ط¨ط§ظ‹طŒ ط£ظˆط¯ ط·ظ„ط¨ ط¹ط·ط±';
-    const message = `${prefix} ${cleanName} ط¨ط³ط¹ط± ${cleanPrice} ط¯ظˆظ„ط§ط±. ط£ط±ط¬ظˆ طھط²ظˆظٹط¯ظٹ ط¨طھظپط§طµظٹظ„ ط§ظ„طھظˆطµظٹظ„.`;
+    const prefix = isOfferOrder ? 'مرحباً، أود الاستفادة من عرض عطر' : 'مرحباً، أود طلب عطر';
+    const message = `${prefix} ${cleanName} بسعر ${cleanPrice} دولار. أرجو تزويدي بتفاصيل التوصيل.`;
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
 }
 
-/* ط§ظ„ظ…ظپط¶ظ„ط© */
+/* المفضلة */
 function updateFavUI() {
     favCountEl.textContent = favorites.length;
     favFilterBtn.classList.toggle('active', activeFilter === 'favorites');
@@ -337,10 +336,10 @@ function toggleFavorite(id) {
     const idx = favorites.indexOf(id);
     if (idx === -1) {
         favorites.push(id);
-        showToast('طھظ…طھ ط¥ط¶ط§ظپط© ط§ظ„ط¹ط·ط± ط¥ظ„ظ‰ ط§ظ„ظ…ظپط¶ظ„ط©');
+        showToast('تمت إضافة العطر إلى المفضلة');
     } else {
         favorites.splice(idx, 1);
-        showToast('طھظ…طھ ط¥ط²ط§ظ„ط© ط§ظ„ط¹ط·ط± ظ…ظ† ط§ظ„ظ…ظپط¶ظ„ط©');
+        showToast('تمت إزالة العطر من المفضلة');
     }
     localStorage.setItem('rg_favorites', JSON.stringify(favorites));
     updateFavUI();
@@ -355,7 +354,7 @@ favFilterBtn.addEventListener('click', () => {
     document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 });
 
-/* ط§ظ„ظپظ„طھط±ط© ظˆط§ظ„ط¨ط­ط« */
+/* الفلترة والبحث */
 function syncFilterPills() {
     filterPills.forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.filter === activeFilter);
@@ -393,7 +392,7 @@ function applyFiltersAndRender() {
     renderProducts(filtered);
 }
 
-/* ط¹ط±ط¶ ظ‚ط³ظ… ط§ظ„ط¹ط±ظˆط¶ */
+/* عرض قسم العروض */
 function renderOffers(products) {
     const offersContainer = document.getElementById('offers-container');
     offersContainer.innerHTML = '';
@@ -407,14 +406,14 @@ function renderOffers(products) {
         const price = Number(product.price || 0);
         const oldPrice = Number(product.oldPrice || product.old_price || (price * 1.25));
         const discountPct = Math.max(5, Math.round(((oldPrice - price) / oldPrice) * 100));
-        const badgeText = product.discountLabel || `ط®طµظ… ${discountPct}%`;
+        const badgeText = product.discountLabel || `خصم ${discountPct}%`;
 
         const card = document.createElement('article');
         card.className = 'offer-card reveal';
         card.innerHTML = `
             <div class="offer-card-media">
                 <span class="offer-badge">${badgeText}</span>
-                <img src="${getProductImage(product)}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+                <img src="${getProductImage(product)}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';this.classList.add('is-fallback');" />
             </div>
             <div class="offer-card-body">
                 <h3>${product.name}</h3>
@@ -425,7 +424,7 @@ function renderOffers(products) {
                 </div>
                 <a class="btn-whatsapp" href="${buildWhatsAppLink(product, true)}" target="_blank" rel="noreferrer">
                     <i class="fa-brands fa-whatsapp"></i>
-                    <span>ط§ط·ظ„ط¨ ط§ظ„ط¹ط±ط¶ ط§ظ„ط¢ظ†</span>
+                    <span>اطلب العرض الآن</span>
                 </a>
             </div>
         `;
@@ -435,7 +434,7 @@ function renderOffers(products) {
     observeReveals();
 }
 
-/* ط¹ط±ط¶ ط§ظ„ظ…ظ†طھط¬ط§طھ */
+/* عرض المنتجات */
 function renderProducts(products) {
     const container = document.getElementById('products-container');
     container.innerHTML = '';
@@ -444,7 +443,7 @@ function renderProducts(products) {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fa-regular fa-face-smile" style="font-size:2rem;color:var(--gold);margin-bottom:10px;"></i>
-                <p>ظ„ط§ طھظˆط¬ط¯ ط¹ط·ظˆط± ظ…ط·ط§ط¨ظ‚ط© ظ„ط¨ط­ط«ظƒ ط£ظˆ ط§ظ„ظپظ„طھط± ط§ظ„ظ…ط­ط¯ط¯ ط­ط§ظ„ظٹط§ظ‹.</p>
+                <p>لا توجد عطور مطابقة لبحثك أو الفلتر المحدد حالياً.</p>
             </div>
         `;
         return;
@@ -464,15 +463,15 @@ function renderProducts(products) {
         card.className = 'product-card reveal';
         card.innerHTML = `
             <div class="product-media">
-                <img src="${imgUrl}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+                <img src="${imgUrl}" alt="${product.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';this.classList.add('is-fallback');" />
                 <div class="product-top-actions">
-                    <span class="tag-pill">${isOffer ? (product.discountLabel || 'ط¹ط±ط¶ ط®ط§طµ') : 'ط£طµظ„ظٹ 100%'}</span>
-                    <button class="fav-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${id}" aria-label="ط¥ط¶ط§ظپط© ظ„ظ„ظ…ظپط¶ظ„ط©">
+                    <span class="tag-pill">${isOffer ? (product.discountLabel || 'عرض خاص') : 'أصلي 100%'}</span>
+                    <button class="fav-btn ${isFav ? 'is-fav' : ''}" data-fav-id="${id}" aria-label="إضافة للمفضلة">
                         <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                     </button>
                 </div>
                 <button class="quick-view-trigger" type="button" data-view-id="${id}">
-                    <i class="fa-regular fa-eye"></i> ظ…ط¹ط§ظٹظ†ط© ط³ط±ظٹط¹ط©
+                    <i class="fa-regular fa-eye"></i> معاينة سريعة
                 </button>
             </div>
             <div class="product-body">
@@ -486,7 +485,7 @@ function renderProducts(products) {
                 <p class="product-desc">${product.description || ''}</p>
                 <a class="btn-whatsapp" href="${buildWhatsAppLink(product, isOffer)}" target="_blank" rel="noreferrer">
                     <i class="fa-brands fa-whatsapp"></i>
-                    <span>ط§ط·ظ„ط¨ ط¹ط¨ط± ظˆط§طھط³ط§ط¨</span>
+                    <span>اطلب عبر واتساب</span>
                 </a>
             </div>
         `;
@@ -500,25 +499,25 @@ function renderProducts(products) {
     observeReveals();
 }
 
-/* ظ†ط§ظپط°ط© ط§ظ„ظ…ط¹ط§ظٹظ†ط© ط§ظ„ط³ط±ظٹط¹ط© */
+/* نافذة المعاينة السريعة */
 function openQuickView(product) {
     const price = Number(product.price || 0);
     const oldPrice = Number(product.oldPrice || product.old_price || 0);
     const isOffer = isProductOffer(product);
 
     modalBody.innerHTML = `
-        <img class="modal-img" src="${getProductImage(product)}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+        <img class="modal-img" src="${getProductImage(product)}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';this.classList.add('is-fallback');" />
         <div class="modal-info">
-            <span class="section-kicker"><i class="fa-solid fa-crown"></i> ${isOffer ? 'ط¹ط±ط¶ ط­طµط±ظٹ' : 'ط¥طµط¯ط§ط± ظپط§ط®ط±'}</span>
+            <span class="section-kicker"><i class="fa-solid fa-crown"></i> ${isOffer ? 'عرض حصري' : 'إصدار فاخر'}</span>
             <h3 id="modalTitle">${product.name}</h3>
-            <p>${product.description || 'ط¹ط·ط± ظپط§ط®ط± ط¨طھط±ظƒظٹط¨ط© ط«ط§ط¨طھط© ظˆظ…ظ…ظٹط²ط©.'}</p>
+            <p>${product.description || 'عطر فاخر بتركيبة ثابتة ومميزة.'}</p>
             <div class="offer-price-row" style="margin-bottom:8px;">
                 <span class="price-now">${price.toFixed(2)} $</span>
                 ${oldPrice > price ? `<span class="price-old">${oldPrice.toFixed(2)} $</span>` : ''}
             </div>
             <a class="btn-whatsapp" href="${buildWhatsAppLink(product, isOffer)}" target="_blank" rel="noreferrer">
                 <i class="fa-brands fa-whatsapp"></i>
-                <span>طھط£ظƒظٹط¯ ط§ظ„ط·ظ„ط¨ ط¹ط¨ط± ظˆط§طھط³ط§ط¨</span>
+                <span>تأكيد الطلب عبر واتساب</span>
             </a>
         </div>
     `;
@@ -540,7 +539,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeQuickView();
 });
 
-/* ظ…ط¤ظ‚طھ ط§ظ„ط¹ط¯ ط§ظ„طھظ†ط§ط²ظ„ظٹ ظ„ظ„ط¹ط±ط¶ ط§ظ„ط±ط¦ظٹط³ظٹ */
+/* مؤقت العد التنازلي للعرض الرئيسي */
 function startOfferCountdown() {
     const daysEl = document.getElementById('cd-days');
     const hoursEl = document.getElementById('cd-hours');
@@ -572,7 +571,7 @@ function startOfferCountdown() {
     setInterval(tick, 1000);
 }
 
-/* ظ…ط±ط§ظ‚ط¨ ط­ط±ظƒط§طھ ط§ظ„ط¸ظ‡ظˆط± ط¹ظ†ط¯ ط§ظ„طھظ…ط±ظٹط± */
+/* مراقب حركات الظهور عند التمرير */
 let revealObserver;
 function observeReveals() {
     const targets = document.querySelectorAll('.reveal:not(.in-view)');
@@ -599,7 +598,7 @@ function observeReveals() {
     targets.forEach((el) => revealObserver.observe(el));
 }
 
-/* ظ‚ط±ط§ط،ط© ظˆط±ظ‚ط© ظ…ظ† Google Sheets ظ…ط¨ط§ط´ط±ط© ط¹ط¨ط± gviz ط¹ظ†ط¯ طھظˆظپط± GOOGLE_SHEET_ID */
+/* قراءة ورقة من Google Sheets مباشرة عبر gviz عند توفر GOOGLE_SHEET_ID */
 async function fetchGoogleSheetTab(sheetId, tabName) {
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
     const res = await fetch(url, { cache: 'no-store' });
@@ -621,11 +620,12 @@ async function fetchGoogleSheetTab(sheetId, tabName) {
     });
 }
 
-/* ط¬ظ„ط¨ ط§ظ„ظ†طµظˆطµ ظˆط§ظ„ظ…ظ†طھط¬ط§طھ ط¯ظٹظ†ط§ظ…ظٹظƒظٹط§ظ‹ ظ…ظ† Google Sheets */
+/* جلب النصوص والمنتجات ديناميكياً من Google Sheets */
 async function loadSiteData() {
-    applySiteContent(defaultContent);
+    updateWhatsappLinks();
 
-    const activeSheetId = new URLSearchParams(window.location.search).get('sheetId') || GOOGLE_SHEET_ID;
+    const cleanSheetId = GOOGLE_SHEET_ID && GOOGLE_SHEET_ID !== '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU' ? GOOGLE_SHEET_ID : '';
+    const activeSheetId = new URLSearchParams(window.location.search).get('sheetId') || cleanSheetId;
     let loadedContent = null;
 
     if (activeSheetId) {
