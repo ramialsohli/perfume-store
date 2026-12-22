@@ -6,7 +6,7 @@ const FALLBACK_IMAGE = 'images/logo.png';
 const defaultConfig = {
     whatsappNumber: '+963993577995',
     ctaWhatsappMsg: 'مرحباً، أريد استشارة عطرية لاختيار عطر مناسب',
-    featuredOfferWhatsappMsg: 'مرحباً، أريد طلب باقة السحر الشرقي والفرنسي بسعر 139 دولار'
+    featuredOfferWhatsappMsg: 'مرحباً، أريد طلب باقة السحر الشرقي والفرنسي'
 };
 
 const fallbackProducts = [
@@ -14,9 +14,9 @@ const fallbackProducts = [
         id: 1,
         name: 'Midnight Rose',
         description: 'خلطة ساحرة تجمع بين الوردة الدافئة والعود والفانيلا الفاخرة.',
-        price: 89.99,
-        oldPrice: 115.00,
-        discountLabel: 'خصم 22%',
+        price: 550000,
+        oldPrice: 700000,
+        discountLabel: 'خصم 21%',
         isOffer: true,
         image: 'armazi.jpg'
     },
@@ -24,15 +24,15 @@ const fallbackProducts = [
         id: 2,
         name: 'Ocean Breeze',
         description: 'رائحة بحرية منعشة مع لمسات من البرغموت والليمون وملح البحر.',
-        price: 79.99,
+        price: 480000,
         image: 'chanel_eau-de-perfum.jpg'
     },
     {
         id: 3,
         name: 'Golden Amber',
         description: 'درجات دافئة من العنبر الذهبي وخشب الصندل والفانيلا الحلوة.',
-        price: 99.99,
-        oldPrice: 125.00,
+        price: 620000,
+        oldPrice: 780000,
         discountLabel: 'عرض خاص',
         isOffer: true,
         image: '40Notes.jpg'
@@ -41,16 +41,16 @@ const fallbackProducts = [
         id: 4,
         name: 'Velvet Oud',
         description: 'عود غني مع الزعفران الفاخر والجلد في تركيبة ملكية ثابتة.',
-        price: 129.99,
+        price: 850000,
         image: 'CitrusBloom.jpg'
     },
     {
         id: 5,
         name: 'Citrus Bloom',
         description: 'برتقال منعش مع الياسمين الأبيض والمسك لإشعاع نهاري لطيف.',
-        price: 69.99,
-        oldPrice: 85.00,
-        discountLabel: 'وفر 18%',
+        price: 420000,
+        oldPrice: 520000,
+        discountLabel: 'وفر 19%',
         isOffer: true,
         image: 'dolce&gabbna.jpg'
     },
@@ -58,7 +58,7 @@ const fallbackProducts = [
         id: 6,
         name: 'Midnight Jasmine',
         description: 'ياسمين استوائي مع الجاردينيا والمسك الأبيض لنعومة تدوم طويلاً.',
-        price: 160.99,
+        price: 920000,
         image: 'pink-space.jpg'
     }
 ];
@@ -308,9 +308,23 @@ function parseBoolFlag(val) {
     return false;
 }
 
+/* تحويل السعر لرقم وتنسيقه بالليرة السورية */
+function parsePrice(val) {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+    const cleaned = String(val || '').replace(/[^\d.]/g, '');
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : 0;
+}
+
+function formatSYP(val) {
+    const num = parsePrice(val);
+    const formatted = Math.round(num).toLocaleString('en-US');
+    return `${formatted} ل.س`;
+}
+
 function isProductOffer(product) {
-    const price = Number(product.price || 0);
-    const oldPrice = Number(product.oldPrice || product.old_price || 0);
+    const price = parsePrice(product.price);
+    const oldPrice = parsePrice(product.oldPrice || product.old_price);
     const hasOfferFlag = parseBoolFlag(product.isOffer) || parseBoolFlag(product.offer);
     const hasDiscountLabel = typeof product.discountLabel === 'string' && product.discountLabel.trim() !== '';
     return hasOfferFlag || hasDiscountLabel || (oldPrice > price && price > 0);
@@ -320,9 +334,9 @@ function buildWhatsAppLink(product, isOfferOrder = false) {
     const rawWa = (siteContent.whatsappNumber || defaultConfig.whatsappNumber).trim();
     const waNumber = rawWa.replace(/[^\d+]/g, '');
     const cleanName = product.name || 'العطر';
-    const cleanPrice = Number(product.price || 0).toFixed(2);
+    const cleanPrice = formatSYP(product.price);
     const prefix = isOfferOrder ? 'مرحباً، أود الاستفادة من عرض عطر' : 'مرحباً، أود طلب عطر';
-    const message = `${prefix} ${cleanName} بسعر ${cleanPrice} دولار. أرجو تزويدي بتفاصيل التوصيل.`;
+    const message = `${prefix} ${cleanName} بسعر ${cleanPrice}. أرجو تزويدي بتفاصيل التوصيل.`;
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
 }
 
@@ -403,10 +417,10 @@ function renderOffers(products) {
     }
 
     offerItems.slice(0, 3).forEach((product) => {
-        const price = Number(product.price || 0);
-        const oldPrice = Number(product.oldPrice || product.old_price || (price * 1.25));
-        const discountPct = Math.max(5, Math.round(((oldPrice - price) / oldPrice) * 100));
-        const badgeText = product.discountLabel || `خصم ${discountPct}%`;
+        const price = parsePrice(product.price);
+        const oldPrice = parsePrice(product.oldPrice || product.old_price) || Math.round(price * 1.25);
+        const discountPct = oldPrice > price ? Math.max(5, Math.round(((oldPrice - price) / oldPrice) * 100)) : 0;
+        const badgeText = product.discountLabel || (discountPct > 0 ? `خصم ${discountPct}%` : 'عرض خاص');
 
         const card = document.createElement('article');
         card.className = 'offer-card reveal';
@@ -419,8 +433,8 @@ function renderOffers(products) {
                 <h3>${product.name}</h3>
                 <p>${product.description || ''}</p>
                 <div class="offer-price-row">
-                    <span class="price-now">${price.toFixed(2)} $</span>
-                    <span class="price-old">${oldPrice.toFixed(2)} $</span>
+                    <span class="price-now">${formatSYP(price)}</span>
+                    ${oldPrice > price ? `<span class="price-old">${formatSYP(oldPrice)}</span>` : ''}
                 </div>
                 <a class="btn-whatsapp" href="${buildWhatsAppLink(product, true)}" target="_blank" rel="noreferrer">
                     <i class="fa-brands fa-whatsapp"></i>
@@ -455,8 +469,8 @@ function renderProducts(products) {
         const id = getProductId(product, index);
         const isFav = favorites.includes(id);
         const isOffer = isProductOffer(product);
-        const price = Number(product.price || 0);
-        const oldPrice = Number(product.oldPrice || product.old_price || 0);
+        const price = parsePrice(product.price);
+        const oldPrice = parsePrice(product.oldPrice || product.old_price);
         const imgUrl = getProductImage(product);
 
         const card = document.createElement('article');
@@ -478,8 +492,8 @@ function renderProducts(products) {
                 <div class="product-head">
                     <h3 class="product-name">${product.name}</h3>
                     <div class="product-price-group">
-                        <span class="product-price">${price.toFixed(2)} $</span>
-                        ${oldPrice > price ? `<span class="product-old-price">${oldPrice.toFixed(2)} $</span>` : ''}
+                        <span class="product-price">${formatSYP(price)}</span>
+                        ${oldPrice > price ? `<span class="product-old-price">${formatSYP(oldPrice)}</span>` : ''}
                     </div>
                 </div>
                 <p class="product-desc">${product.description || ''}</p>
@@ -501,8 +515,8 @@ function renderProducts(products) {
 
 /* نافذة المعاينة السريعة */
 function openQuickView(product) {
-    const price = Number(product.price || 0);
-    const oldPrice = Number(product.oldPrice || product.old_price || 0);
+    const price = parsePrice(product.price);
+    const oldPrice = parsePrice(product.oldPrice || product.old_price);
     const isOffer = isProductOffer(product);
 
     modalBody.innerHTML = `
@@ -512,8 +526,8 @@ function openQuickView(product) {
             <h3 id="modalTitle">${product.name}</h3>
             <p>${product.description || 'عطر فاخر بتركيبة ثابتة ومميزة.'}</p>
             <div class="offer-price-row" style="margin-bottom:8px;">
-                <span class="price-now">${price.toFixed(2)} $</span>
-                ${oldPrice > price ? `<span class="price-old">${oldPrice.toFixed(2)} $</span>` : ''}
+                <span class="price-now">${formatSYP(price)}</span>
+                ${oldPrice > price ? `<span class="price-old">${formatSYP(oldPrice)}</span>` : ''}
             </div>
             <a class="btn-whatsapp" href="${buildWhatsAppLink(product, isOffer)}" target="_blank" rel="noreferrer">
                 <i class="fa-brands fa-whatsapp"></i>
@@ -598,25 +612,42 @@ function observeReveals() {
     targets.forEach((el) => revealObserver.observe(el));
 }
 
-/* قراءة ورقة من Google Sheets مباشرة عبر gviz عند توفر GOOGLE_SHEET_ID */
+/* قراءة ورقة من Google Sheets مباشرة عبر gviz مع دعم أسماء الأعمدة والترتيب الموضعي */
 async function fetchGoogleSheetTab(sheetId, tabName) {
-    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}&_t=${Date.now()}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Failed to load sheet tab: ${tabName}`);
     const text = await res.text();
     const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
     if (!jsonMatch) throw new Error('Invalid gviz response');
     const parsed = JSON.parse(jsonMatch[1]);
-    const cols = (parsed.table.cols || []).map((c) => (c.label || c.id || '').trim());
-    return (parsed.table.rows || []).map((row) => {
+    const rawCols = (parsed.table.cols || []).map((c) => (c.label || '').trim());
+    const fallbackCols = tabName === 'products'
+        ? ['id', 'name', 'description', 'price', 'oldPrice', 'discountLabel', 'isOffer', 'image']
+        : ['key', 'value'];
+
+    const cols = rawCols.map((lbl, idx) => lbl || fallbackCols[idx] || `col${idx}`);
+    const rows = (parsed.table.rows || []).map((row) => {
         const obj = {};
         (row.c || []).forEach((cell, idx) => {
             const colName = cols[idx];
             if (colName) {
-                obj[colName] = cell && cell.v !== null && cell.v !== undefined ? cell.v : '';
+                const val = cell && cell.v !== null && cell.v !== undefined ? cell.v : '';
+                obj[colName] = val;
             }
         });
         return obj;
+    });
+
+    if (tabName === 'products') {
+        return rows.filter((r) => {
+            const nameVal = String(r.name || '').trim();
+            return nameVal !== '' && nameVal.toLowerCase() !== 'name';
+        });
+    }
+    return rows.filter((r) => {
+        const keyVal = String(r.key || '').trim();
+        return keyVal !== '' && keyVal.toLowerCase() !== 'key';
     });
 }
 
