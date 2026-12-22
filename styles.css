@@ -688,33 +688,6 @@ button {
     font-weight: 700;
 }
 
-.countdown {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(56px, 72px));
-    gap: 8px;
-    margin-bottom: 22px;
-}
-
-.time-box {
-    padding: 10px 6px;
-    border-radius: 14px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    text-align: center;
-}
-
-.time-box strong {
-    display: block;
-    font-size: 1.2rem;
-    color: var(--gold);
-    line-height: 1.2;
-}
-
-.time-box span {
-    font-size: 0.72rem;
-    color: var(--muted);
-}
-
 .featured-offer-visual {
     position: relative;
     border-radius: 22px;
