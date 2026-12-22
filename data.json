@@ -14,14 +14,14 @@
     "featuredOfferOldPrice": "5500 ل.س",
     "featuredOfferImg": "logo.png",
     "defaultTheme": "light",
-    "themeBg": "#110b16",
-    "themeBgElevated": "#1b1224",
-    "themeBgSoft": "#261933",
-    "themeText": "#f7f3ec",
-    "themeMuted": "#bfb4c7",
-    "themeGold": "#d4a238",
-    "themeGoldLight": "#f2cf78",
-    "themeGoldDark": "#9c721f"
+    "themeBg": "#081211",
+    "themeBgElevated": "#0f1d1b",
+    "themeBgSoft": "#162926",
+    "themeText": "#f3f1ee",
+    "themeMuted": "#a6bab5",
+    "themeGold": "#df9a85",
+    "themeGoldLight": "#f4c6b6",
+    "themeGoldDark": "#b36b57"
   },
   "products": [
     {
