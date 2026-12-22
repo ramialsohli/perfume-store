@@ -24,23 +24,23 @@
   "products": [
     {
       "id": "1",
-      "name": "Midnight Rose",
-      "description": "خلطة ساحرة تجمع بين الوردة الدافئة والعود والفانيلا الفاخرة.",
-      "price": 550000,
-      "oldPrice": 700000,
+      "name": "عطر أحمد المميز",
+      "description": "خلطة مرعبة تجمع بين الفروسية والقوة والبأس الشديد",
+      "price": 1500,
+      "oldPrice": 2000,
       "discountLabel": "خصم 21%",
       "isOffer": true,
-      "image": "logo.png"
+      "image": "img_1797943160378.jpg"
     },
     {
       "id": "2",
-      "name": "Velvet Oud",
+      "name": "خلطة ماجد العادية",
       "description": "عود غني مع الزعفران الفاخر والجلد في تركيبة ملكية ثابتة.",
-      "price": 850000,
-      "oldPrice": null,
+      "price": 1000,
+      "oldPrice": 1200,
       "discountLabel": "",
       "isOffer": false,
-      "image": "logo.png"
+      "image": "img_1797943366536.png"
     }
   ]
 }
