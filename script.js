@@ -184,7 +184,12 @@ function updateWhatsappLinks() {
     const footerWa = document.getElementById('footerWhatsappLink');
 
     if (featuredBtn) {
-        featuredBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.featuredOfferWhatsappMsg || defaultConfig.featuredOfferWhatsappMsg)}`;
+        const offerTitle = (siteContent.featuredOfferTitle || 'الباقة المميزة').trim();
+        const offerPrice = (siteContent.featuredOfferPrice || '').trim();
+        const offerMsg = offerPrice
+            ? `مرحباً، أريد طلب ${offerTitle} بسعر ${offerPrice}. أرجو تزويدي بالتفاصيل.`
+            : `مرحباً، أريد طلب ${offerTitle}. أرجو تزويدي بالتفاصيل.`;
+        featuredBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(offerMsg)}`;
     }
     if (ctaBtn) {
         ctaBtn.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(siteContent.ctaWhatsappMsg || defaultConfig.ctaWhatsappMsg)}`;
@@ -228,6 +233,24 @@ function applySiteContent(incoming) {
 
     if (searchInput && parsed.searchPlaceholder) {
         searchInput.placeholder = parsed.searchPlaceholder;
+    }
+
+    // إظهار أو إخفاء قسم الباقة المميزة وروابطها حسب خيار الأدمن
+    if (parsed.showFeaturedOffer !== undefined) {
+        const showOffer = parseBoolFlag(parsed.showFeaturedOffer);
+        const offersSection = document.getElementById('offers');
+        if (offersSection) {
+            offersSection.style.display = showOffer ? '' : 'none';
+        }
+        document.querySelectorAll('a[href="#offers"]').forEach((link) => {
+            link.style.display = showOffer ? '' : 'none';
+        });
+    }
+
+    // إخفاء السعر القديم للباقة إذا تركه الأدمن فارغاً
+    const bannerOldPrice = document.querySelector('.featured-offer-banner .price-old');
+    if (bannerOldPrice && parsed.featuredOfferOldPrice !== undefined) {
+        bannerOldPrice.style.display = String(parsed.featuredOfferOldPrice).trim() ? '' : 'none';
     }
 
     updateWhatsappLinks();
@@ -280,7 +303,7 @@ function buildWhatsAppLink(product, isOfferOrder = false) {
     const cleanName = product.name || 'العطر';
     const cleanPrice = formatSYP(product.price);
     const prefix = isOfferOrder ? 'مرحباً، أود الاستفادة من عرض عطر' : 'مرحباً، أود طلب عطر';
-    const message = `${prefix} ${cleanName} بسعر ${cleanPrice}. أرجو تزويدي بتفاصيل التوصيل.`;
+    const message = `${prefix} ${cleanName} بسعر ${cleanPrice}. أرجو تزويدي بالتفاصيل.`;
     return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
 }
 
@@ -348,48 +371,6 @@ function applyFiltersAndRender() {
     });
 
     renderProducts(filtered);
-}
-
-/* عرض قسم العروض */
-function renderOffers(products) {
-    const offersContainer = document.getElementById('offers-container');
-    offersContainer.innerHTML = '';
-
-    const offerItems = products.filter(isProductOffer);
-    if (!offerItems.length) {
-        return;
-    }
-
-    offerItems.slice(0, 3).forEach((product) => {
-        const price = parsePrice(product.price);
-        const oldPrice = parsePrice(product.oldPrice || product.old_price) || Math.round(price * 1.25);
-        const discountPct = oldPrice > price ? Math.max(5, Math.round(((oldPrice - price) / oldPrice) * 100)) : 0;
-        const badgeText = product.discountLabel || (discountPct > 0 ? `خصم ${discountPct}%` : 'عرض خاص');
-
-        const card = document.createElement('article');
-        card.className = 'offer-card reveal';
-        card.innerHTML = `
-            <div class="offer-card-media">
-                <span class="offer-badge">${badgeText}</span>
-                <img src="${getProductImage(product)}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';this.classList.add('is-fallback');" />
-            </div>
-            <div class="offer-card-body">
-                <h3>${product.name}</h3>
-                <p>${product.description || ''}</p>
-                <div class="offer-price-row">
-                    <span class="price-now">${formatSYP(price)}</span>
-                    ${oldPrice > price ? `<span class="price-old">${formatSYP(oldPrice)}</span>` : ''}
-                </div>
-                <a class="btn-whatsapp" href="${buildWhatsAppLink(product, true)}" target="_blank" rel="noreferrer">
-                    <i class="fa-brands fa-whatsapp"></i>
-                    <span>اطلب العرض الآن</span>
-                </a>
-            </div>
-        `;
-        offersContainer.appendChild(card);
-    });
-
-    observeReveals();
 }
 
 /* عرض المنتجات */
@@ -497,38 +478,6 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeQuickView();
 });
 
-/* مؤقت العد التنازلي للعرض الرئيسي */
-function startOfferCountdown() {
-    const daysEl = document.getElementById('cd-days');
-    const hoursEl = document.getElementById('cd-hours');
-    const minsEl = document.getElementById('cd-mins');
-    const secsEl = document.getElementById('cd-secs');
-
-    const storageKey = 'rg_offer_deadline';
-    let deadline = Number(localStorage.getItem(storageKey));
-    const now = Date.now();
-    if (!deadline || deadline <= now) {
-        deadline = now + (2 * 24 + 14) * 3600 * 1000;
-        localStorage.setItem(storageKey, String(deadline));
-    }
-
-    function tick() {
-        const diff = Math.max(0, deadline - Date.now());
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const m = Math.floor((diff / (1000 * 60)) % 60);
-        const s = Math.floor((diff / 1000) % 60);
-
-        daysEl.textContent = String(d).padStart(2, '0');
-        hoursEl.textContent = String(h).padStart(2, '0');
-        minsEl.textContent = String(m).padStart(2, '0');
-        secsEl.textContent = String(s).padStart(2, '0');
-    }
-
-    tick();
-    setInterval(tick, 1000);
-}
-
 /* مراقب حركات الظهور عند التمرير */
 let revealObserver;
 function observeReveals() {
@@ -570,7 +519,6 @@ async function loadSiteData() {
                 applySiteContent(data.content);
             }
             allProducts = Array.isArray(data.products) ? data.products : [];
-            renderOffers(allProducts);
             applyFiltersAndRender();
             return;
         }
@@ -591,5 +539,4 @@ async function loadSiteData() {
 
 updateFavUI();
 observeReveals();
-startOfferCountdown();
 loadSiteData();
