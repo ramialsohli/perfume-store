@@ -7,60 +7,6 @@ const defaultConfig = {
     featuredOfferWhatsappMsg: 'مرحباً، أريد طلب باقة السحر الشرقي والفرنسي'
 };
 
-const fallbackProducts = [
-    {
-        id: 1,
-        name: 'Midnight Rose',
-        description: 'خلطة ساحرة تجمع بين الوردة الدافئة والعود والفانيلا الفاخرة.',
-        price: 550000,
-        oldPrice: 700000,
-        discountLabel: 'خصم 21%',
-        isOffer: true,
-        image: 'armazi.jpg'
-    },
-    {
-        id: 2,
-        name: 'Ocean Breeze',
-        description: 'رائحة بحرية منعشة مع لمسات من البرغموت والليمون وملح البحر.',
-        price: 480000,
-        image: 'chanel_eau-de-perfum.jpg'
-    },
-    {
-        id: 3,
-        name: 'Golden Amber',
-        description: 'درجات دافئة من العنبر الذهبي وخشب الصندل والفانيلا الحلوة.',
-        price: 620000,
-        oldPrice: 780000,
-        discountLabel: 'عرض خاص',
-        isOffer: true,
-        image: '40Notes.jpg'
-    },
-    {
-        id: 4,
-        name: 'Velvet Oud',
-        description: 'عود غني مع الزعفران الفاخر والجلد في تركيبة ملكية ثابتة.',
-        price: 850000,
-        image: 'CitrusBloom.jpg'
-    },
-    {
-        id: 5,
-        name: 'Citrus Bloom',
-        description: 'برتقال منعش مع الياسمين الأبيض والمسك لإشعاع نهاري لطيف.',
-        price: 420000,
-        oldPrice: 520000,
-        discountLabel: 'وفر 19%',
-        isOffer: true,
-        image: 'dolce&gabbna.jpg'
-    },
-    {
-        id: 6,
-        name: 'Midnight Jasmine',
-        description: 'ياسمين استوائي مع الجاردينيا والمسك الأبيض لنعومة تدوم طويلاً.',
-        price: 920000,
-        image: 'pink-space.jpg'
-    }
-];
-
 let siteContent = { ...defaultConfig };
 let allProducts = [];
 let activeFilter = 'all';
@@ -405,13 +351,13 @@ function applyFiltersAndRender() {
 }
 
 /* عرض قسم العروض */
-function renderOffers(products, hasActiveSheet = false) {
+function renderOffers(products) {
     const offersContainer = document.getElementById('offers-container');
     offersContainer.innerHTML = '';
 
-    let offerItems = products.filter(isProductOffer);
-    if (!offerItems.length && !hasActiveSheet) {
-        offerItems = fallbackProducts.filter(isProductOffer);
+    const offerItems = products.filter(isProductOffer);
+    if (!offerItems.length) {
+        return;
     }
 
     offerItems.slice(0, 3).forEach((product) => {
@@ -610,7 +556,7 @@ function observeReveals() {
     targets.forEach((el) => revealObserver.observe(el));
 }
 
-/* جلب النصوص والمنتجات ديناميكياً من ملف data.json الموجود في نفس المستودع */
+/* جلب النصوص والمنتجات حصراً من ملف data.json الموجود في نفس المستودع */
 async function loadSiteData() {
     updateWhatsappLinks();
 
@@ -623,20 +569,24 @@ async function loadSiteData() {
             if (data.content && typeof data.content === 'object') {
                 applySiteContent(data.content);
             }
-            if (Array.isArray(data.products)) {
-                allProducts = data.products;
-                renderOffers(allProducts, true);
-                applyFiltersAndRender();
-                return;
-            }
+            allProducts = Array.isArray(data.products) ? data.products : [];
+            renderOffers(allProducts);
+            applyFiltersAndRender();
+            return;
         }
     } catch (err) {
-        console.warn('[Reble Gauche] تعذر قراءة data.json، سيتم عرض البيانات الافتراضية:', err);
+        console.error('[Reble Gauche] تعذر قراءة data.json:', err);
+        const container = document.getElementById('products-container');
+        if (container) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;color:var(--gold);margin-bottom:10px;"></i>
+                    <p>لم يتم العثور على ملف <code>data.json</code> بعد — اضغط <strong>«رفع ونشر»</strong> من تطبيق الإدارة.</p>
+                </div>
+            `;
+        }
+        return;
     }
-
-    allProducts = fallbackProducts;
-    renderOffers(allProducts, false);
-    applyFiltersAndRender();
 }
 
 updateFavUI();
