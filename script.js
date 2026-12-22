@@ -1,6 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbzYORVsjwSYkABKFvKkoz7FC2wczyWv093tK1v6ZIr_HzmYXs9G0nNaXeNVpE0auF8IBw/exec';
-const GOOGLE_SHEET_ID = '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'; // ضع هنا Sheet ID أو سيتم حقنه تلقائياً عند النشر من تطبيق الأدمن
-const CONTENT_API_URL = `${API_URL}?type=content`;
+const GOOGLE_SHEET_ID = '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'; // يتم حقن Sheet ID تلقائياً عند النشر من تطبيق الأدمن
 const FALLBACK_IMAGE = 'images/logo.png';
 
 const defaultConfig = {
@@ -407,12 +405,12 @@ function applyFiltersAndRender() {
 }
 
 /* عرض قسم العروض */
-function renderOffers(products) {
+function renderOffers(products, hasActiveSheet = false) {
     const offersContainer = document.getElementById('offers-container');
     offersContainer.innerHTML = '';
 
     let offerItems = products.filter(isProductOffer);
-    if (!offerItems.length) {
+    if (!offerItems.length && !hasActiveSheet) {
         offerItems = fallbackProducts.filter(isProductOffer);
     }
 
@@ -651,13 +649,14 @@ async function fetchGoogleSheetTab(sheetId, tabName) {
     });
 }
 
-/* جلب النصوص والمنتجات ديناميكياً من Google Sheets */
+/* جلب النصوص والمنتجات ديناميكياً من Google Sheets الخاص بمتجرك فقط */
 async function loadSiteData() {
     updateWhatsappLinks();
 
-    const cleanSheetId = GOOGLE_SHEET_ID && GOOGLE_SHEET_ID !== '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU' ? GOOGLE_SHEET_ID : '';
-    const activeSheetId = new URLSearchParams(window.location.search).get('sheetId') || cleanSheetId;
-    let loadedContent = null;
+    const cleanSheetId = GOOGLE_SHEET_ID && GOOGLE_SHEET_ID !== '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'
+        ? GOOGLE_SHEET_ID.trim()
+        : '';
+    const activeSheetId = (new URLSearchParams(window.location.search).get('sheetId') || cleanSheetId).trim();
 
     if (activeSheetId) {
         const [prodTab, contentTab] = await Promise.allSettled([
@@ -665,59 +664,27 @@ async function loadSiteData() {
             fetchGoogleSheetTab(activeSheetId, 'content')
         ]);
 
-        if (prodTab.status === 'fulfilled' && Array.isArray(prodTab.value) && prodTab.value.length) {
+        if (prodTab.status === 'fulfilled' && Array.isArray(prodTab.value)) {
             allProducts = prodTab.value;
+        } else {
+            console.error('تعذر قراءة ورقة products من Google Sheets:', prodTab.reason);
+            allProducts = [];
         }
+
         if (contentTab.status === 'fulfilled' && Array.isArray(contentTab.value) && contentTab.value.length) {
-            loadedContent = contentTab.value;
-        }
-    }
-
-    if (!allProducts.length) {
-        const [productsRes, contentRes] = await Promise.allSettled([
-            fetch(API_URL, { cache: 'no-store' }),
-            fetch(CONTENT_API_URL, { cache: 'no-store' })
-        ]);
-
-        if (productsRes.status === 'fulfilled' && productsRes.value.ok) {
-            try {
-                const data = await productsRes.value.json();
-                if (Array.isArray(data) && data.length) {
-                    allProducts = data;
-                } else if (data && typeof data === 'object') {
-                    if (Array.isArray(data.products) && data.products.length) {
-                        allProducts = data.products;
-                    }
-                    if (data.content || data.settings) {
-                        loadedContent = data.content || data.settings;
-                    }
-                }
-            } catch (err) {
-                console.warn('Error parsing products response:', err);
-            }
+            applySiteContent(contentTab.value);
+        } else if (contentTab.status === 'rejected') {
+            console.error('تعذر قراءة ورقة content من Google Sheets:', contentTab.reason);
         }
 
-        if (!loadedContent && contentRes.status === 'fulfilled' && contentRes.value.ok) {
-            try {
-                const contentData = await contentRes.value.json();
-                if (contentData && !contentData.error) {
-                    loadedContent = contentData;
-                }
-            } catch (err) {
-                console.warn('Optional content endpoint not active yet:', err);
-            }
-        }
+        renderOffers(allProducts, true);
+        applyFiltersAndRender();
+        return;
     }
 
-    if (!allProducts.length) {
-        allProducts = fallbackProducts;
-    }
-
-    if (loadedContent) {
-        applySiteContent(loadedContent);
-    }
-
-    renderOffers(allProducts);
+    // في حال المعاينة المحلية بدون ربط Sheet ID
+    allProducts = fallbackProducts;
+    renderOffers(allProducts, false);
     applyFiltersAndRender();
 }
 
