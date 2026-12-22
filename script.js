@@ -1,4 +1,4 @@
-const GOOGLE_SHEET_ID = '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'; // يتم حقن Sheet ID تلقائياً عند النشر من تطبيق الأدمن
+const DATA_JSON_URL = 'data.json';
 const FALLBACK_IMAGE = 'images/logo.png';
 
 const defaultConfig = {
@@ -610,79 +610,30 @@ function observeReveals() {
     targets.forEach((el) => revealObserver.observe(el));
 }
 
-/* قراءة ورقة من Google Sheets مباشرة عبر gviz مع دعم أسماء الأعمدة والترتيب الموضعي */
-async function fetchGoogleSheetTab(sheetId, tabName) {
-    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}&_t=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Failed to load sheet tab: ${tabName}`);
-    const text = await res.text();
-    const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-    if (!jsonMatch) throw new Error('Invalid gviz response');
-    const parsed = JSON.parse(jsonMatch[1]);
-    const rawCols = (parsed.table.cols || []).map((c) => (c.label || '').trim());
-    const fallbackCols = tabName === 'products'
-        ? ['id', 'name', 'description', 'price', 'oldPrice', 'discountLabel', 'isOffer', 'image']
-        : ['key', 'value'];
-
-    const cols = rawCols.map((lbl, idx) => lbl || fallbackCols[idx] || `col${idx}`);
-    const rows = (parsed.table.rows || []).map((row) => {
-        const obj = {};
-        (row.c || []).forEach((cell, idx) => {
-            const colName = cols[idx];
-            if (colName) {
-                const val = cell && cell.v !== null && cell.v !== undefined ? cell.v : '';
-                obj[colName] = val;
-            }
-        });
-        return obj;
-    });
-
-    if (tabName === 'products') {
-        return rows.filter((r) => {
-            const nameVal = String(r.name || '').trim();
-            return nameVal !== '' && nameVal.toLowerCase() !== 'name';
-        });
-    }
-    return rows.filter((r) => {
-        const keyVal = String(r.key || '').trim();
-        return keyVal !== '' && keyVal.toLowerCase() !== 'key';
-    });
-}
-
-/* جلب النصوص والمنتجات ديناميكياً من Google Sheets الخاص بمتجرك فقط */
+/* جلب النصوص والمنتجات ديناميكياً من ملف data.json الموجود في نفس المستودع */
 async function loadSiteData() {
     updateWhatsappLinks();
 
-    const cleanSheetId = GOOGLE_SHEET_ID && GOOGLE_SHEET_ID !== '1K8GGCXFO4q7U-JQN2XzOhFmpwTtICEMROidVqqbmhnU'
-        ? GOOGLE_SHEET_ID.trim()
-        : '';
-    const activeSheetId = (new URLSearchParams(window.location.search).get('sheetId') || cleanSheetId).trim();
+    try {
+        const res = await fetch(`${DATA_JSON_URL}?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
 
-    if (activeSheetId) {
-        const [prodTab, contentTab] = await Promise.allSettled([
-            fetchGoogleSheetTab(activeSheetId, 'products'),
-            fetchGoogleSheetTab(activeSheetId, 'content')
-        ]);
-
-        if (prodTab.status === 'fulfilled' && Array.isArray(prodTab.value)) {
-            allProducts = prodTab.value;
-        } else {
-            console.error('تعذر قراءة ورقة products من Google Sheets:', prodTab.reason);
-            allProducts = [];
+        if (data && typeof data === 'object') {
+            if (data.content && typeof data.content === 'object') {
+                applySiteContent(data.content);
+            }
+            if (Array.isArray(data.products)) {
+                allProducts = data.products;
+                renderOffers(allProducts, true);
+                applyFiltersAndRender();
+                return;
+            }
         }
-
-        if (contentTab.status === 'fulfilled' && Array.isArray(contentTab.value) && contentTab.value.length) {
-            applySiteContent(contentTab.value);
-        } else if (contentTab.status === 'rejected') {
-            console.error('تعذر قراءة ورقة content من Google Sheets:', contentTab.reason);
-        }
-
-        renderOffers(allProducts, true);
-        applyFiltersAndRender();
-        return;
+    } catch (err) {
+        console.warn('[Reble Gauche] تعذر قراءة data.json، سيتم عرض البيانات الافتراضية:', err);
     }
 
-    // في حال المعاينة المحلية بدون ربط Sheet ID
     allProducts = fallbackProducts;
     renderOffers(allProducts, false);
     applyFiltersAndRender();
