@@ -31,16 +31,6 @@
       "discountLabel": "خصم 21%",
       "isOffer": true,
       "image": "img_1797943160378.jpg"
-    },
-    {
-      "id": "2",
-      "name": "خلطة ماجد العادية",
-      "description": "عود غني مع الزعفران الفاخر والجلد في تركيبة ملكية ثابتة.",
-      "price": 1000,
-      "oldPrice": 1200,
-      "discountLabel": "",
-      "isOffer": false,
-      "image": "img_1797943366536.png"
     }
   ]
 }
